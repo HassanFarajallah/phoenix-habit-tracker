@@ -41,6 +41,14 @@ build/Release
 node_modules/
 jspm_packages/
 
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Private application data
+data/*.json
+
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/
 
