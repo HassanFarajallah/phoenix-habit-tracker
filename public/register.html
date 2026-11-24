@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Phoenix</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <a href="/" class="logo">🔥 Phoenix</a>
+        <nav>
+            <a href="/login.html">Log In</a>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-card">
+            <h1>Begin your transformation.</h1>
+            <p>Create an account and start building better habits.</p>
+
+            <form id="register-form">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name"
+                       required maxlength="60"
+                       autocomplete="name">
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       required autocomplete="email">
+
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                       name="password" required minlength="8"
+                       autocomplete="new-password">
+
+                <button class="btn auth-submit" type="submit">
+                    Create Account
+                </button>
+
+                <p id="form-message" role="status"
+                   aria-live="polite"></p>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="/login.html">Log in</a>
+            </p>
+        </section>
+    </main>
+
+    <script src="/js/auth.js" defer></script>
+</body>
+</html>

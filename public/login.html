@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Phoenix</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <a href="/" class="logo">🔥 Phoenix</a>
+    </header>
+
+    <main class="auth-page">
+        <section class="auth-card">
+            <h1>Welcome back.</h1>
+            <p>Your journey continues here.</p>
+
+            <form id="login-form">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       required autocomplete="email">
+
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                       name="password" required
+                       autocomplete="current-password">
+
+                <button class="btn auth-submit" type="submit">
+                    Log In
+                </button>
+
+                <p id="form-message" role="status"
+                   aria-live="polite"></p>
+            </form>
+
+            <p class="auth-switch">
+                New to Phoenix?
+                <a href="/register.html">Create an account</a>
+            </p>
+        </section>
+    </main>
+
+    <script src="/js/auth.js" defer></script>
+
+</body>
+</html>
