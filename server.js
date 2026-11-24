@@ -6,6 +6,7 @@ const path = require("path");
 const session = require("express-session");
 
 const authRoutes = require("./server/routes/auth");
+const habitRoutes = require("./server/routes/habits");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -33,6 +34,7 @@ app.use(session({
 
 // Authentication endpoints
 app.use("/api/auth", authRoutes);
+app.use("/api/habits", habitRoutes);
 
 // Serve public website files
 app.use(express.static(path.join(__dirname, "public")));

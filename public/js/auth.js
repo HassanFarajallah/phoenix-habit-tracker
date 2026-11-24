@@ -88,10 +88,11 @@ if (loginForm) {
                 return;
             }
 
+            
             message.textContent = "Login successful!";
 
-            // The dashboard is our next development step.
-            // For now, stay on this page after login.
+            // Redirect the user to their dashboard
+            window.location.href = "/dashboard.html";
 
         } catch (error) {
             message.textContent =

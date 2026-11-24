@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Phoenix</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/dashboard.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a href="/" class="logo">
+            <img src="/images/phoenix-logo-ai-version.png"
+                alt=""
+                class="logo-image">
+            <span>Phoenix</span>
+        </a>
+
+        <nav aria-label="Dashboard navigation">
+            <span id="nav-user"></span>
+            <button id="logout-btn" class="btn" type="button">
+                Log Out
+            </button>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <section class="dashboard-heading">
+            <div>
+                <p class="eyebrow">YOUR PERSONAL GROWTH SPACE</p>
+                <h1 id="welcome-message">Welcome to Phoenix!</h1>
+                <p>Every small step brings you closer to transformation.</p>
+            </div>
+
+            <button id="create-habit-btn" class="btn" type="button">
+                + Create Habit
+            </button>
+        </section>
+
+        <section id="create-habit-panel" class="habit-form-panel" hidden>
+            <h2>Create a New Habit</h2>
+            <p>Choose a habit and watch your progress evolve.</p>
+
+            <form id="habit-form">
+                <label for="habit-name">Habit Name</label>
+                <input
+                    type="text"
+                    id="habit-name"
+                    placeholder="e.g. Exercise every day"
+                    minlength="2"
+                    maxlength="60"
+                    required
+                >
+
+                <label for="avatar-type">Choose Your Avatar</label>
+                <select id="avatar-type" required>
+                    <option value="tree">🌱 Growing Tree</option>
+                    <option value="fire">🐦‍🔥 Phoenix Evolution</option>
+                    <option value="star">💪 Fitness transformation</option>
+                </select>
+
+                <button type="submit" class="btn">
+                    Create Habit
+                </button>
+
+                <p id="habit-form-message" role="status"></p>
+            </form>
+        </section>
+
+        <section class="dashboard-stats"
+                 aria-label="Habit statistics">
+            <article class="stat-card">
+                <p>Active Habits</p>
+                <h2 id="total-habits">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Completed Today</p>
+                <h2 id="completed-today">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Best Streak</p>
+                <h2 id="best-streak">0 days</h2>
+            </article>
+        </section>
+
+        <section class="habits-section">
+            <div class="section-heading">
+                <h2>My Habits</h2>
+                <p>Build consistency, unlock your potential.</p>
+            </div>
+
+            <div id="habits-container" class="habits-grid">
+                <div class="empty-state">
+                    <div class="empty-icon">🌱</div>
+                    <h3>Your journey starts here.</h3>
+                    <p>
+                        Create your first habit and watch your
+                        progress come to life.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="evolution-section">
+            <div>
+                <p class="eyebrow">VISUAL PROGRESS</p>
+                <h2>Your Evolution</h2>
+                <p>
+                    Every completed habit helps your visual
+                    journey grow.
+                </p>
+            </div>
+
+            <div class="evolution-preview">
+                <span role="img" aria-label="Seedling">🌱</span>
+                <p>Stage 1 — New Beginnings</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
