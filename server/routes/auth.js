@@ -1,4 +1,3 @@
-
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
@@ -10,6 +9,7 @@ const router = express.Router();
 // Register a new Phoenix account
 router.post("/register", async (req, res) => {
     try {
+        // Get the data sent from the registration form
         const { name, email, password } = req.body || {};
 
         // Validate submitted data
@@ -23,9 +23,11 @@ router.post("/register", async (req, res) => {
             });
         }
 
+        // Remove spaces and standardize the email
         const cleanName = name.trim();
         const cleanEmail = email.trim().toLowerCase();
 
+        // Check name, email format, and password length
         if (
             cleanName.length < 2 ||
             cleanName.length > 60 ||
@@ -55,6 +57,7 @@ router.post("/register", async (req, res) => {
         // Hash the password before saving
         const passwordHash = await bcrypt.hash(password, 12);
 
+        // Create a new user with a unique ID
         const newUser = {
             id: crypto.randomUUID(),
             name: cleanName,
@@ -77,7 +80,6 @@ router.post("/register", async (req, res) => {
         });
     }
 });
-
 
 // Log in to an existing Phoenix account
 router.post("/login", async (req, res) => {
@@ -121,35 +123,35 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        
-    // Create a fresh session after successful login
-    req.session.regenerate((error) => {
-        if (error) {
-            return res.status(500).json({
-                error: "Unable to start your session."
-            });
-        }
-
-        req.session.userId = user.id;
-
-        req.session.save((error) => {
+        // Create a fresh session after successful login
+        req.session.regenerate((error) => {
             if (error) {
                 return res.status(500).json({
-                    error: "Unable to save your session."
+                    error: "Unable to start your session."
                 });
             }
 
-            return res.json({
-                message: "Login successful!",
-                user: {
-                    id: user.id,
-                    name: user.name,
-                    email: user.email
+            // Save the user's ID in their session
+            req.session.userId = user.id;
+
+            req.session.save((error) => {
+                if (error) {
+                    return res.status(500).json({
+                        error: "Unable to save your session."
+                    });
                 }
+
+                // Return account details without the password hash
+                return res.json({
+                    message: "Login successful!",
+                    user: {
+                        id: user.id,
+                        name: user.name,
+                        email: user.email
+                    }
+                });
             });
         });
-    });
-
 
     } catch (error) {
         console.error("Login error:", error);
@@ -160,9 +162,9 @@ router.post("/login", async (req, res) => {
     }
 });
 
-
- // Check who is currently logged in
+// Check who is currently logged in
 router.get("/me", async (req, res) => {
+    // Reject requests without a logged-in user
     if (!req.session.userId) {
         return res.status(401).json({
             error: "You are not logged in."
@@ -172,6 +174,7 @@ router.get("/me", async (req, res) => {
     try {
         const users = await getUsers();
 
+        // Find the account linked to the current session
         const user = users.find(
             account => account.id === req.session.userId
         );
@@ -199,6 +202,7 @@ router.get("/me", async (req, res) => {
 
 // Log out of Phoenix
 router.post("/logout", (req, res) => {
+    // End the session and clear its cookie
     req.session.destroy((error) => {
         if (error) {
             return res.status(500).json({

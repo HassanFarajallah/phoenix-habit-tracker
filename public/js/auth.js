@@ -1,6 +1,6 @@
-
 const registerForm = document.getElementById("register-form");
 
+// Handle registration if we're on the register page
 if (registerForm) {
     registerForm.addEventListener("submit", async (event) => {
         // Prevent the browser from reloading the page
@@ -16,6 +16,7 @@ if (registerForm) {
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
+        // Clear previous messages and disable the button while loading
         message.textContent = "";
         submitButton.disabled = true;
 
@@ -33,8 +34,10 @@ if (registerForm) {
                 })
             });
 
+            // Convert the server's JSON response to a JavaScript object
             const data = await response.json();
 
+            // Display an error if registration was rejected
             if (!response.ok) {
                 message.textContent =
                     data.error || "Registration failed.";
@@ -46,9 +49,11 @@ if (registerForm) {
             registerForm.reset();
 
         } catch (error) {
+            // Handle network or connection errors
             message.textContent =
                 "Unable to connect to the server. Please try again.";
         } finally {
+            // Re-enable the button whether the request succeeds or fails
             submitButton.disabled = false;
         }
     });
@@ -56,6 +61,7 @@ if (registerForm) {
 
 const loginForm = document.getElementById("login-form");
 
+// Handle login if we're on the login page
 if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -65,6 +71,7 @@ if (loginForm) {
             'button[type="submit"]'
         );
 
+        // Collect the login credentials
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
@@ -72,6 +79,7 @@ if (loginForm) {
         submitButton.disabled = true;
 
         try {
+            // Send the credentials to the login endpoint
             const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: {
@@ -82,13 +90,13 @@ if (loginForm) {
 
             const data = await response.json();
 
+            // Show the server's error message if login fails
             if (!response.ok) {
                 message.textContent =
                     data.error || "Login failed.";
                 return;
             }
 
-            
             message.textContent = "Login successful!";
 
             // Redirect the user to their dashboard
@@ -102,4 +110,3 @@ if (loginForm) {
         }
     });
 }
-
