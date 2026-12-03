@@ -126,6 +126,107 @@ router.post("/:id/complete", async (req, res) => {
     }
 });
 
+
+// PATCH - Update a habit's completion date
+router.patch("/:id/dates", async (req, res) => {
+    try {
+        const { date, completed } = req.body || {};
+
+        // Validate date format and completion status
+        if (
+            typeof date !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            typeof completed !== "boolean"
+        ) {
+            return res.status(400).json({
+                error: "Invalid date or completion status."
+            });
+        }
+
+        // Make sure the date actually exists
+        const [year, month, day] = date.split("-").map(Number);
+
+        const parsed = new Date(
+            Date.UTC(year, month - 1, day)
+        );
+
+        if (
+            year < 2000 ||
+            year > 2100 ||
+            parsed.getUTCFullYear() !== year ||
+            parsed.getUTCMonth() !== month - 1 ||
+            parsed.getUTCDate() !== day
+        ) {
+            return res.status(400).json({
+                error: "Invalid calendar date."
+            });
+        }
+
+        // Get today's date in Toronto
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const values = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        const today =
+            `${values.year}-${values.month}-${values.day}`;
+
+        // Do not allow future completions
+        if (date > today) {
+            return res.status(400).json({
+                error: "Future dates cannot be completed."
+            });
+        }
+
+        const habits = await getHabits();
+
+        // Find the habit and verify ownership
+        const habit = habits.find(
+            item =>
+                item.id === req.params.id &&
+                item.userId === req.session.userId
+        );
+
+        if (!habit) {
+            return res.status(404).json({
+                error: "Habit not found."
+            });
+        }
+
+        const alreadyCompleted =
+            habit.completedDates.includes(date);
+
+        if (completed && !alreadyCompleted) {
+            habit.completedDates.push(date);
+            habit.completedDates.sort();
+        }
+
+        if (!completed && alreadyCompleted) {
+            habit.completedDates =
+                habit.completedDates.filter(
+                    savedDate => savedDate !== date
+                );
+        }
+
+        await saveHabits(habits);
+
+        res.json(habit);
+
+    } catch (error) {
+        console.error("Unable to update calendar:", error);
+
+        res.status(500).json({
+            error: "Unable to update calendar."
+        });
+    }
+});
+
 // DELETE --> Remove a habit
 router.delete("/:id", async (req, res) => {
     try {

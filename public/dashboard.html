@@ -6,10 +6,10 @@
           content="width=device-width, initial-scale=1.0">
     <title>Dashboard | Phoenix</title>
 
-    // CSS link
+    <!-- CSS link -->
     <link rel="stylesheet" href="/css/style.css">
     
-    // Javascript link
+    <!-- Javascript link -->
     <script src="/js/dashboard.js" defer></script>
 </head>
 
@@ -109,21 +109,52 @@
             </div>
         </section>
 
-        <section class="evolution-section">
-            <div>
-                <p class="eyebrow">VISUAL PROGRESS</p>
-                <h2>Your Evolution</h2>
-                <p>
-                    Every completed habit helps your visual
-                    journey grow.
-                </p>
+        
+        <!-- Habit Calendar -->
+        <section class="calendar-section">
+            <p class="eyebrow">VISUAL PROGRESS</p>
+            <h2>Habit Calendar</h2>
+            <p>Track your progress and update past completions.</p>
+
+            <div class="calendar-toolbar">
+                <label for="calendar-habit">Choose a Habit</label>
+                <select id="calendar-habit"></select>
             </div>
 
-            <div class="evolution-preview">
-                <span role="img" aria-label="Seedling">🌱</span>
-                <p>Stage 1 — New Beginnings</p>
+            <div class="calendar-navigation">
+                <button id="calendar-prev" type="button">
+                    ← Previous
+                </button>
+
+                <h3 id="calendar-month"></h3>
+
+                <button id="calendar-next" type="button">
+                    Next →
+                </button>
             </div>
+
+            <div class="calendar-weekdays">
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+                <span>Sun</span>
+            </div>
+
+            <!--- Container for the calendar grid -->
+            <div id="calendar-grid" class="calendar-grid"></div>
+
+            <p id="calendar-message" role="status"></p>
+
+            <p class="calendar-help">
+                Orange days are completed. Click a day to
+                add or remove a completion. Future dates
+                cannot be marked complete.
+            </p>
         </section>
+
     </main>
 </body>
 </html>

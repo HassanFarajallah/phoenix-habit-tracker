@@ -163,23 +163,6 @@ function getStage(count) {
     return 0;
 }
 
-// Choose an avatar based on number of completions
-// Older emoji system, replaced by the image system below
-function getAvatar(type, count) {
-    const stages = {
-        tree: ["🌱", "🌿", "🌳"],
-        fire: ["🕯️", "🔥", "☀️"],
-        star: ["✨", "🌟", "⭐"]
-    };
-
-    const options = stages[type] || stages.tree;
-
-    if (count >= 7) return options[2];
-    if (count >= 3) return options[1];
-
-    return options[0];
-}
-
 // Render habit cards
 function renderHabits(habits) {
     // Remove old cards before rebuilding the dashboard
@@ -257,7 +240,7 @@ function renderHabits(habits) {
         stageLabel.className = "avatar-stage-label";
 
         stageLabel.textContent =
-            `Stage ${previewStage + 1} — ${stageNames[previewStage]}` +
+            `Stage ${previewStage + 1}: ${stageNames[previewStage]}` +
             (previewStage !== actualStage ? " (Preview)" : "");
 
         // Display the habit name and completion count
@@ -382,6 +365,234 @@ function renderHabits(habits) {
         `${bestStreak} ${bestStreak === 1 ? "day" : "days"}`;
 }
 
+// Habit Calendar
+
+const calendarHabitSelect = document.getElementById("calendar-habit");
+const calendarGrid = document.getElementById("calendar-grid");
+const calendarMonthLabel = document.getElementById("calendar-month");
+const calendarMessage = document.getElementById("calendar-message");
+
+const calendarPrevBtn = document.getElementById("calendar-prev");
+const calendarNextBtn = document.getElementById("calendar-next");
+
+let calendarHabits = [];
+let calendarSaving = false;
+
+// Get today's date using the same timezone as the backend
+function calendarToday() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Toronto",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+
+    const values = Object.fromEntries(
+        parts.map(part => [part.type, part.value])
+    );
+
+    return `${values.year}-${values.month}-${values.day}`;
+}
+
+const initialCalendarDate = calendarToday().split("-").map(Number);
+let calendarYear = initialCalendarDate[0];
+let calendarMonth = initialCalendarDate[1] - 1;
+
+// Format a date as YYYY-MM-DD
+function calendarDate(year, month, day) {
+    return [
+        year,
+        String(month + 1).padStart(2, "0"),
+        String(day).padStart(2, "0")
+    ].join("-");
+}
+
+// Update the calendar using the selected habit
+function renderCalendar(habits) {
+    calendarHabits = habits;
+
+    const selectedId = calendarHabitSelect.value;
+    calendarHabitSelect.replaceChildren();
+
+    for (const habit of habits) {
+        const option = document.createElement("option");
+        option.value = habit.id;
+        option.textContent = habit.name;
+        calendarHabitSelect.appendChild(option);
+    }
+
+    // Keep the previously selected habit
+    if (habits.some(habit => habit.id === selectedId)) {
+        calendarHabitSelect.value = selectedId;
+    }
+
+    const habit = habits.find(
+        item => item.id === calendarHabitSelect.value
+    );
+
+    calendarGrid.replaceChildren();
+
+    calendarMonthLabel.textContent =
+        new Intl.DateTimeFormat("en", {
+            month: "long",
+            year: "numeric"
+        }).format(new Date(calendarYear, calendarMonth, 1));
+
+    if (!habit) {
+        calendarGrid.textContent = "Create a habit to use the calendar.";
+        calendarHabitSelect.disabled = true;
+        calendarNextBtn.disabled = true;
+        calendarPrevBtn.disabled = true;
+        return;
+    }
+
+    calendarHabitSelect.disabled = false;
+    calendarPrevBtn.disabled = false;
+
+    const today = calendarToday();
+    const todayYear = Number(today.slice(0, 4));
+    const todayMonth = Number(today.slice(5, 7)) - 1;
+
+    // Prevent navigating beyond the current month
+    calendarNextBtn.disabled =
+        calendarYear > todayYear ||
+        (calendarYear === todayYear && calendarMonth >= todayMonth);
+
+    const firstDay = new Date(
+        calendarYear, calendarMonth, 1
+    ).getDay();
+
+    // Convert Sunday-first numbering into Monday-first
+    const offset = (firstDay + 6) % 7;
+
+    const daysInMonth = new Date(
+        calendarYear, calendarMonth + 1, 0
+    ).getDate();
+
+    // Add empty cells before the first day of the month
+    for (let i = 0; i < offset; i++) {
+        const empty = document.createElement("span");
+        empty.className = "calendar-empty";
+        calendarGrid.appendChild(empty);
+    }
+
+    // Create the calendar days
+    for (let day = 1; day <= daysInMonth; day++) {
+        const date = calendarDate(calendarYear, calendarMonth, day);
+        const completed = habit.completedDates.includes(date);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = day;
+
+        if (completed) {
+            button.classList.add("completed");
+        }
+
+        if (date === today) {
+            button.classList.add("today");
+        }
+
+        // Future dates cannot be completed
+        button.disabled = date > today || calendarSaving;
+
+        button.setAttribute(
+            "aria-label",
+            `${date}, ${completed ? "completed" : "not completed"}`
+        );
+
+        button.setAttribute("aria-pressed", String(completed));
+
+        button.addEventListener("click", () => {
+            updateCalendarDate(habit.id, date, !completed);
+        });
+
+        calendarGrid.appendChild(button);
+    }
+}
+
+// Change the completion status of a calendar date
+async function updateCalendarDate(id, date, completed) {
+    if (calendarSaving) return;
+
+    calendarSaving = true;
+    calendarMessage.textContent = "Saving...";
+    renderCalendar(calendarHabits);
+
+    try {
+        const response = await fetch(
+            `/api/habits/${encodeURIComponent(id)}/dates`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ date, completed })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            calendarMessage.textContent =
+                data.error || "Unable to update date.";
+            return;
+        }
+
+        // Refresh habit cards, stats, and calendar
+        await loadHabits();
+        calendarMessage.textContent = "Calendar updated.";
+
+    } catch (error) {
+        calendarMessage.textContent =
+            "Unable to connect to the server.";
+    } finally {
+        calendarSaving = false;
+        renderCalendar(calendarHabits);
+    }
+}
+
+// Change the selected habit
+calendarHabitSelect.addEventListener("change", () => {
+    calendarMessage.textContent = "";
+    renderCalendar(calendarHabits);
+});
+
+// Navigate between months
+calendarPrevBtn.addEventListener("click", () => {
+    calendarMonth--;
+
+    if (calendarMonth < 0) {
+        calendarMonth = 11;
+        calendarYear--;
+    }
+
+    renderCalendar(calendarHabits);
+});
+
+calendarNextBtn.addEventListener("click", () => {
+    const today = calendarToday();
+    const currentYear = Number(today.slice(0, 4));
+    const currentMonth = Number(today.slice(5, 7)) - 1;
+
+    if (
+        calendarYear > currentYear ||
+        (calendarYear === currentYear && calendarMonth >= currentMonth)
+    ) {
+        return;
+    }
+
+    calendarMonth++;
+
+    if (calendarMonth > 11) {
+        calendarMonth = 0;
+        calendarYear++;
+    }
+
+    renderCalendar(calendarHabits);
+});
+
 // Load habits from the backend
 async function loadHabits() {
     try {
@@ -395,6 +606,7 @@ async function loadHabits() {
         // Convert the response to an array and display the cards
         const habits = await response.json();
         renderHabits(habits);
+        renderCalendar(habits);
 
     } catch (error) {
         habitsContainer.textContent = "Unable to load your habits.";
