@@ -1,4 +1,4 @@
-# Phoenix — Visual Habit Tracker
+# Phoenix: Visual Habit Tracker
 
 Phoenix is a full-stack habit-tracking web application that allows users to track daily habits and visualize their progress through evolving avatars.
 
@@ -13,6 +13,7 @@ Phoenix is a full-stack habit-tracking web application that allows users to trac
 - Three avatar types: Tree, Phoenix, and Fitness
 - Three evolution stages based on total completions
 - Avatar preview controls
+- Interactive habit calendar to view and edit past completions
 
 ## Technologies
 
@@ -57,31 +58,32 @@ Phoenix is a full-stack habit-tracking web application that allows users to trac
 4. Click **Complete Today** to record a daily completion.
 5. Track your progress through the dashboard statistics and evolving avatars.
 6. Use the preview buttons to explore different avatar stages.
-7. Delete habits you no longer want to track.
+7. Use the habit calendar to view and edit previous completion dates.
+8. Delete habits you no longer want to track.
 
 ## Evolution Stages
 
-| Stage | Total Completions |
-|---|---|
-| Stage 1 | 0–2 |
-| Stage 2 | 3–6 |
-| Stage 3 | 7+ |
+Stage: Total Completions
+------------------------
+Stage 1: 0–2 
+Stage 2: 3–6 
+Stage 3: 7+ 
 
 Evolution is based on total completions rather than consecutive days.
 
 ## Project Structure
 
-- `public/` — Frontend HTML, CSS, JavaScript, and images
-- `server.js` — Main Express server
-- `server/routes/` — Authentication and habit API endpoints
-- `server/storage/` — JSON file storage functions
-- `data/` — Locally stored user and habit records
+- `public/` : Frontend HTML, CSS, JavaScript, and images
+- `server.js` : Main Express server
+- `server/routes/` : Authentication and habit API endpoints
+- `server/storage/` : JSON file storage functions
+- `data/` : Locally stored user and habit records
 
 ## Notes
 
 The application currently runs locally and uses JSON file storage. The `data/` directory and `.env` file are excluded from Git.
 
-Future improvements could include habit editing, calendar-based tracking, and persistent production session storage.
+Future improvements could include habit editing, and persistent production session storage.
 
 ## Author
 
