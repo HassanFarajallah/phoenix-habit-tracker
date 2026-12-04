@@ -89,6 +89,6 @@ Future improvements could include habit editing, and persistent production sessi
 
 Hassan Ridha
 
-SOEN 287 — Fall 2026
+SOEN 287: Fall 2026
 
 Concordia University
